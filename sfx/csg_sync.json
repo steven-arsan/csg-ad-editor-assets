@@ -1,0 +1,16 @@
+{
+ "_note": "Sync point (seconds from file start) where each CSG sound should meet the visual. Used by adkit/mix.py. Notes as in sfx/INDEX.md.",
+ "transition_whoosh-airy_Whoosh 7.wav": {"sync": 0.71},
+ "transition_riser-short_riser 2.mp3": {"sync": 1.69, "note": "builds to the end; the end meets the cut"},
+ "transition_glitch-pixelate_Pixelate.wav": {"sync": 0.01},
+ "hit_deep-gong-boom_AMZA - Hit - Deep Gong.mp3": {"sync": 0.23},
+ "pop_text-icon-in_Pop 01.wav": {"sync": 0.09},
+ "reveal_camera-shutter_camera shutter 1.wav": {"sync": 0.19},
+ "ui_mouse-click_Mouse Click.mp3": {"sync": 0.62, "note": "use trim [0.55, 1.3]"},
+ "ui_imessage-sent-received_iMessage (sent + received).mp3": {"sync": 0.60, "note": "sent: trim [0.55, 1.0]; received: trim [7.1, 7.6]"},
+ "ticker_reel-ratchet_ES_Fishing Reel 14 - SFX Producer.mp3": {"sync": 0.0, "note": "continuous; set dur"},
+ "positive_chime-ding_Chime 1.mp3": {"sync": 0.08},
+ "money_cash-register_Cash or money sound.mp3": {"sync": 1.01},
+ "negative_wrong-buzz_Wrong.wav": {"sync": 0.03},
+ "text_marker-highlight_ES_Text Highlight Drag Marker Highlighter.mp3": {"sync": 0.0, "note": "use trim to one stroke, e.g. [0.87, 1.22]"}
+}

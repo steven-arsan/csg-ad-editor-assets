@@ -1,0 +1,455 @@
+{
+ "name": "Ad 1 | Clear Sight Growth | Batch 1 (adkit test)",
+ "fps": 30,
+ "language": "en",
+ "sources": {
+  "S1": "raw/Scene_1.mov",
+  "S2": "raw/Scene_2.MOV",
+  "S3": "raw/Scene_3.MOV",
+  "S4": "raw/Scene_4.MOV"
+ },
+ "framing": {
+  "base_scale": 118,
+  "eye_target": 690,
+  "face": {
+   "S1": [
+    0.49,
+    0.46
+   ],
+   "S2": [
+    0.53,
+    0.5
+   ],
+   "S3": [
+    0.52,
+    0.48
+   ],
+   "S4": [
+    0.54,
+    0.465
+   ]
+  }
+ },
+ "grade": "colorbalance=rm=0.025:gm=-0.01:bm=-0.025,eq=contrast=1.04:saturation=1.03:gamma=1.02",
+ "palette": {
+  "warm_white": "#FAF6F1",
+  "nude": "#E8DACB",
+  "blush": "#F1D8D1",
+  "cocoa": "#3B2F2B",
+  "rose": "#B98A7C"
+ },
+ "cut": [
+  {
+   "src": "S1",
+   "in": 30.67,
+   "out": 31.55,
+   "scale": 118,
+   "text": "Medspa owners,"
+  },
+  {
+   "src": "S1",
+   "in": 31.62,
+   "out": 32.67,
+   "scale": 130,
+   "text": "summer is here."
+  },
+  {
+   "src": "S1",
+   "in": 32.88,
+   "out": 36.88,
+   "scale": 118,
+   "text": "If you want to add an extra $20,000 to $50,000 in monthly revenue,"
+  },
+  {
+   "src": "S1",
+   "in": 36.92,
+   "out": 38.69,
+   "scale": 130,
+   "text": "here's exactly how we can help you out."
+  },
+  {
+   "src": "S2",
+   "in": 3.04,
+   "out": 4.85,
+   "scale": 118,
+   "text": "We create and manage your ads."
+  },
+  {
+   "src": "S2",
+   "in": 4.95,
+   "out": 6.16,
+   "scale": 130,
+   "text": "We generate your leads."
+  },
+  {
+   "src": "S2",
+   "in": 6.43,
+   "out": 9.57,
+   "scale": 118,
+   "text": "We call and qualify every single lead based on their finances,"
+  },
+  {
+   "src": "S2",
+   "in": 9.7,
+   "out": 11.09,
+   "scale": 128,
+   "text": "timeline and needs."
+  },
+  {
+   "src": "S2",
+   "in": 11.65,
+   "out": 14.92,
+   "scale": 118,
+   "text": "Only the qualified patients will get booked directly into your calendar."
+  },
+  {
+   "src": "S3",
+   "in": 30.4,
+   "out": 32.04,
+   "scale": 118,
+   "text": "All you have to do is show up for the appointments."
+  },
+  {
+   "src": "S3",
+   "in": 32.24,
+   "out": 32.74,
+   "scale": 130,
+   "text": "That's it."
+  },
+  {
+   "src": "S4",
+   "in": 8.72,
+   "out": 11.84,
+   "scale": 118,
+   "text": "If you're ready to grow your business this summer, click the link below"
+  },
+  {
+   "src": "S4",
+   "in": 11.92,
+   "out": 13.44,
+   "scale": 130,
+   "text": "and book an intro call with us today"
+  },
+  {
+   "src": "S4",
+   "in": 13.66,
+   "out": 16.66,
+   "scale": 118,
+   "text": "to see if your area is still available for our Med Spa Growth"
+  },
+  {
+   "src": "S4",
+   "in": 16.64,
+   "out": 17.58,
+   "scale": 118,
+   "text": "Partner Program."
+  }
+ ],
+ "out": "out/Ad 1 - Clear Sight Growth - Batch 1 - adkit.mp4",
+ "captions": {
+  "words": "work/aroll.words.json",
+  "chunks": [
+   {
+    "w": 0,
+    "text": "Med spa owners,"
+   },
+   {
+    "w": 3,
+    "text": "[s]summer[/s] is here."
+   },
+   {
+    "w": 6,
+    "text": "If you want to add"
+   },
+   {
+    "w": 11,
+    "text": "an extra [n]$20,000[/n]"
+   },
+   {
+    "w": 14,
+    "text": "to [n]$50,000[/n]"
+   },
+   {
+    "w": 16,
+    "text": "in monthly revenue,"
+   },
+   {
+    "w": 19,
+    "text": "here's [s]exactly[/s] how"
+   },
+   {
+    "w": 22,
+    "text": "we can help you out."
+   },
+   {
+    "w": 27,
+    "text": "We create and"
+   },
+   {
+    "w": 30,
+    "text": "manage your ads."
+   },
+   {
+    "w": 33,
+    "text": "We generate"
+   },
+   {
+    "w": 35,
+    "text": "your [s]leads.[/s]"
+   },
+   {
+    "w": 37,
+    "text": "We call and [s]qualify[/s]"
+   },
+   {
+    "w": 41,
+    "text": "every single lead"
+   },
+   {
+    "w": 44,
+    "text": "based on their"
+   },
+   {
+    "w": 47,
+    "text": "finances,"
+   },
+   {
+    "w": 48,
+    "text": "timeline"
+   },
+   {
+    "w": 49,
+    "text": "and needs."
+   },
+   {
+    "w": 51,
+    "text": "-"
+   },
+   {
+    "w": 62,
+    "text": "All you have to do is"
+   },
+   {
+    "w": 68,
+    "text": "[s]show up[/s] for the"
+   },
+   {
+    "w": 72,
+    "text": "appointments."
+   },
+   {
+    "w": 73,
+    "text": "[s]That's it.[/s]"
+   },
+   {
+    "w": 75,
+    "text": "If you're ready"
+   },
+   {
+    "w": 78,
+    "text": "to grow your business"
+   },
+   {
+    "w": 82,
+    "text": "this summer,"
+   },
+   {
+    "w": 84,
+    "text": "click the [n]link below[/n]"
+   },
+   {
+    "w": 88,
+    "text": "and book an"
+   },
+   {
+    "w": 91,
+    "text": "intro call"
+   },
+   {
+    "w": 92,
+    "text": "with us today"
+   },
+   {
+    "w": 95,
+    "text": "-"
+   }
+  ],
+  "hide": [
+   [
+    15.040000000000001,
+    18.47
+   ],
+   [
+    25.18,
+    99
+   ]
+  ],
+  "end": 25.57,
+  "style": {
+   "font": "Inter ExtraBold",
+   "size": 70,
+   "colour": "#FAF6F1",
+   "accent_font": "DM Serif Display",
+   "accent_size": 84,
+   "accent_colour": "#B98A7C",
+   "y": 996
+  }
+ },
+ "audio": {
+  "music": {
+   "file": "assets:music/paid/mid_sleek-electronic_Else - Paris.m4a",
+   "gap_db": 14,
+   "duck_db": 5,
+   "fade_out": 1.0
+  },
+  "sfx": [
+   {
+    "sound": "kit:impacts/impact-medium-soft",
+    "t": 0.03,
+    "peak": -17
+   },
+   {
+    "sound": "csg:pop_text-icon-in_Pop 01.wav",
+    "w": 11,
+    "dt": -0.03,
+    "peak": -18
+   },
+   {
+    "sound": "kit:data/data-countup-short",
+    "w": 12,
+    "peak": -20
+   },
+   {
+    "sound": "kit:data/data-countup-short",
+    "w": 15,
+    "dt": -0.05,
+    "peak": -20
+   },
+   {
+    "sound": "kit:data/data-number-land",
+    "w": 15,
+    "dt": 0.55,
+    "peak": -17
+   },
+   {
+    "sound": "csg:transition_whoosh-airy_Whoosh 7.wav",
+    "t": 7.7,
+    "peak": -17
+   },
+   {
+    "sound": "kit:tones/tone-step-1",
+    "w": 27,
+    "peak": -18
+   },
+   {
+    "sound": "kit:tones/tone-step-2",
+    "w": 33,
+    "peak": -18
+   },
+   {
+    "sound": "kit:pops/pop-small-in",
+    "w": 33,
+    "dt": 0.08,
+    "peak": -20
+   },
+   {
+    "sound": "kit:pops/pop-small-in",
+    "w": 33,
+    "dt": 0.52,
+    "peak": -20
+   },
+   {
+    "sound": "kit:tones/tone-step-3",
+    "w": 37,
+    "peak": -18
+   },
+   {
+    "sound": "kit:writing-and-drawing/writing-pen-tick",
+    "w": 47,
+    "peak": -17
+   },
+   {
+    "sound": "kit:writing-and-drawing/writing-pen-tick",
+    "w": 48,
+    "peak": -17
+   },
+   {
+    "sound": "kit:pops/pop-medium-in",
+    "w": 50,
+    "peak": -19
+   },
+   {
+    "sound": "csg:positive_chime-ding_Chime 1.mp3",
+    "w": 50,
+    "dt": 0.05,
+    "peak": -18
+   },
+   {
+    "sound": "kit:whooshes/whoosh-fast-soft",
+    "w": 51,
+    "peak": -16
+   },
+   {
+    "sound": "kit:appear-and-vanish/appear-materialise",
+    "w": 57,
+    "dt": -0.05,
+    "peak": -19
+   },
+   {
+    "sound": "kit:notifications/notification-message-in-soft",
+    "w": 68,
+    "dt": -0.04,
+    "peak": -18
+   },
+   {
+    "sound": "csg:transition_whoosh-airy_Whoosh 7.wav",
+    "t": 20.66,
+    "peak": -18
+   },
+   {
+    "sound": "csg:pop_text-icon-in_Pop 01.wav",
+    "w": 84,
+    "dt": -0.02,
+    "peak": -18
+   },
+   {
+    "sound": "csg:ui_mouse-click_Mouse Click.mp3",
+    "w": 84,
+    "dt": 0.29,
+    "peak": -19,
+    "trim": [
+     0.55,
+     1.3
+    ]
+   },
+   {
+    "sound": "kit:whooshes/whoosh-fast-soft",
+    "w": 95,
+    "peak": -16
+   },
+   {
+    "sound": "kit:impacts/impact-light-firm",
+    "w": 99,
+    "dt": 0.12,
+    "peak": -17
+   },
+   {
+    "sound": "kit:shimmers/shimmer-short-soft",
+    "w": 101,
+    "peak": -19
+   },
+   {
+    "sound": "kit:tones/tone-ding-mid",
+    "w": 109,
+    "dt": 0.17,
+    "peak": -20
+   }
+  ]
+ },
+ "layers": [
+  {
+   "type": "python",
+   "file": "work/layers.py"
+  }
+ ]
+}

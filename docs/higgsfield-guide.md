@@ -3,6 +3,11 @@
 How the ad-video-editor skill plans, generates, checks and places Higgsfield visuals.
 Code (adkit) does everything else; this file is only about generated imagery.
 
+**Core rule: the speaker is the ad.** She stays on screen for at least ~75% of the runtime. Visuals sit over or
+beside her (UI cards, mockups, framed inserts, cut-out objects). Max 2 full-screen cutaways per ad, each <= 2s.
+**No AI-generated people** (staff, clients, crowds, hands, faces) unless the prompt explicitly asks: they look
+staged next to a real speaker. Higgsfield is an accent for objects and settings, not the backbone of the ad.
+
 ## 1. Plan beats first: one visual per beat, varied layouts
 
 Split the cut (after `transcribe.py work/aroll.mov`) into beats of one thought each, usually 1.5-4s.
@@ -12,7 +17,7 @@ if the next beat can be different:
 | The line is about... | Treatment | adkit layer |
 |---|---|---|
 | the speaker's opinion, a question, emotion, the CTA | speaker on screen + kinetic word or caption accent | captions / `python` layer |
-| a concrete thing, place, result or moment | **full-screen cutaway**, voice continues | `clip` mode `full` |
+| a concrete thing, place, result or moment | framed insert or cut-out object over the speaker; a **full-screen cutaway** (<= 2s, max 2 per ad) only for the single biggest moment | `clip` mode `box` / `image`; rarely `clip` mode `full` |
 | something the viewer should see while the speaker keeps talking | **framed clip** (box) over the speaker, or top half with speaker below | `clip` mode `box` |
 | a number, a rule, a mechanism, steps | UI/data insert (counter, steps, checklist, calendar) built in code, optionally over a generated scene | `python` layer (+ `clip` underneath) |
 | an object that should "pop" out | cut-out element (transparent PNG) with a float | `image` |
@@ -22,30 +27,32 @@ Write the beat table into `work/notes.md`: time, words, treatment, visual idea (
 (story-world or cinematic), SFX idea. If a checkpoint was requested, show it before generating.
 **If nothing fits a beat, stay on the speaker with a strong caption accent.** A generic visual is worse than none.
 
-## 2. Two looks: pick per beat
+## 2. What to generate (objects and settings, no people)
 
-- **Story-world (illustrated / soft-3D)**: one consistent world across the ad (same clinic, palette,
-  lighting, props). Best for mechanisms and abstract promises (leads flowing, a calendar filling).
-  Workflow: style key image, then matching scene images, then image-to-video.
-- **Cinematic (photoreal, filmed look)**: real-world moments (a receptionist answering, a full
-  waiting room, a phone lighting up on a desk). Workflow: text-to-video from a structured prompt (section 4).
-
-An ad can mix both, but keep each look consistent within itself (same grade, palette, grain).
+Good uses: a premium phone or tablet to put a code-drawn UI screen on, a calendar or desk object, a product
+close-up, a soft on-palette background texture behind a card, one short establishing shot of an EMPTY premium
+space. Pick one look per ad (soft-3D or photoreal) and keep it consistent (palette, light, grain).
+Workflow: style key image, then matching images (style key as reference), then cut out (`remove_background`) or
+frame them and **animate in code** (push-in, parallax, float, pop). Generate video only for 1-2 moments where real
+motion matters.
 
 ## 3. Models and settings (check `models_explore` if anything changed)
 
 - **Images**: `generate_image` with the default model (`gpt_image_2_6`), aspect `9:16`, or `1:1` for box/cut-outs.
   Generate the **style key** first; pass its job_id as an image reference (`medias` role per the model) to every later image.
-- **Video**: `generate_video`, model `seedance_2_5`:
+- **Pick the cheapest model that looks right**: preview with `get_cost` and compare (`models_explore`).
+  Observed costs: images (GPT Image 2.6) 0.25-1.5 credits; short video on Kling 4.0 Flash 9-12; Seedance 2.5 5s:
+  480p draft 15, 720p 35, 1080p 80. **Default budget: 25 credits per ad** unless the prompt sets one. Check `balance`
+  first; if it can't cover the plan or runs out, stop and build those beats in code (tell the user).
+- **Video** (only when the prompt allows premium, or a cheaper model can't do it): `generate_video`, model `seedance_2_5`:
   - image-to-video: `mode: "omni_reference"`, `medias: [{"role": "start_image", "value": <image job_id>}]`
     (optionally `end_image` to land on a composed final frame)
   - text-to-video: `mode: "t2v"`
   - always: `aspect_ratio: "9:16"` (or `"1:1"` for boxes), `duration: 4-6`, `generate_audio: false`
-- **Draft first, then finalize**: generate with `draft: true` (480p, cheaper). Check the motion, then
+- **Seedance only: draft first, then finalize** when a retry is likely (new style, complex motion): generate with `draft: true` (480p, cheaper). Check the motion, then
   finalize the keepers with `draft_job_id: <draft job>` and `resolution: "1080p"`, `bitrate_mode: "high"`.
   Never finalize a shot you haven't looked at.
 - **Cost**: `get_cost: true` on one representative request, multiplied by the count, goes in the plan before anything runs.
-  Default budget: 6 images + 6 videos (drafts and finals counted separately in credits) unless the prompt sets one.
 - **Parallel**: independent shots go in ONE `generate_video_batch` / `generate_image_batch` call (up to 12),
   then `jobs_wait` (max 15s per call; repeat until terminal). Don't submit one by one.
 - On a timeout don't resubmit blindly: keep the job IDs and check them first.
@@ -77,8 +84,8 @@ ACTION, SECOND BY SECOND (video)
 0-1 s: ... / 1-2 s: ... / 2-4 s: ... (the key arrival/reveal at a named second, to sync SFX)
 Camera: what it does (slow push-in 5%, gentle orbit) and what it never does (no cut, no whip, no zoom snap).
 
-PEOPLE (only if needed; unknown faces, nobody famous)
-Age, build, hair, wardrobe, expression described physically. Must not resemble any real person.
+PEOPLE
+None. ZERO people, hands or faces in frame (unless the prompt explicitly asked for people).
 
 PALETTE AND LIGHT
 Exact palette from the plan (e.g. warm white, nude, soft blush, one muted rose-gold accent), light
@@ -88,7 +95,7 @@ STYLE MATCH (after the style key)
 "Match the reference image exactly in materials, lighting, palette, camera height and level of detail."
 
 BANS
-Text / logos / real brands / real people / extra cuts / clutter / neon or saturated colours / AI-smooth plastic look.
+People / hands / faces / text / logos / real brands / extra cuts / clutter / neon or saturated colours / AI-smooth plastic look.
 ```
 
 ## 5. Check every result before using it

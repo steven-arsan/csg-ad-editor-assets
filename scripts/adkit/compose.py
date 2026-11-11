@@ -7,7 +7,7 @@
 Needs work/aroll.mov, work/aroll.words.json, work/timeline.json, work/captions.ass, work/mix.wav.
 
 plan["layers"] (drawn in order, later = on top):
-  {"type": "clip",  "file": "work/gen/calendar.mp4", "t0": 15.3, "t1": 18.6,
+  {"type": "clip",  "file": "work/gen/calendar.mp4", "t0": 15.3, "t1": 18.6,   (or "at_w": word index + "dt" instead of t0)
        "mode": "full" | "box", "box": {"cx": 540, "cy": 1290, "w": 820, "radius": 36, "shadow": true},
        "start": 0.0, "speed": 1.0, "in": "fade" | "pop" | "slide" | "cut", "in_dur": 0.2, "out_dur": 0.15}
      Generated (e.g. Higgsfield) or B-roll video. "full" covers the frame (cutaway); "box" = a framed clip.
@@ -29,7 +29,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gfxlib  # noqa: E402
-from common import HT, WD, event_time, ffprobe_duration, hex_rgb, jp, load_plan  # noqa: E402
+from common import HT, WD, event_time, ffprobe_duration, hex_rgb, jp, layer_start, load_plan  # noqa: E402
 from gfxlib import ease_in, ease_out, place, pop_alpha, prog, rounded  # noqa: E402
 
 plan = load_plan(sys.argv[1])
@@ -46,7 +46,7 @@ PAL = {k: hex_rgb(v) for k, v in plan.get("palette", {}).items()}
 class ClipLayer:
     def __init__(self, L):
         self.L = L
-        self.t0 = event_time({**L, "t": L["t0"]} if "t0" in L else L, ws)
+        self.t0 = layer_start(L, ws)
         self.t1 = L["t1"] if "t1" in L else self.t0 + L["dur"]
         self.mode = L.get("mode", "full")
         b = L.get("box", {})
@@ -71,7 +71,7 @@ class ClipLayer:
 
     def frame(self):
         if self.proc is None:
-            self.proc = subprocess.Popen(self.cmd, stdout=subprocess.PIPE)
+            self.proc = subprocess.Popen(self.cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         n = self.size[0] * self.size[1] * 3
         raw = self.proc.stdout.read(n)
         if len(raw) == n:
@@ -86,6 +86,8 @@ class ClipLayer:
 
     def __call__(self, fr, t):
         if not (self.t0 <= t < self.t1):
+            if t >= self.t1 and self.proc is not None:  # done with this clip: free the decoder
+                self.proc.kill(); self.proc.wait(); self.proc = None
             return
         im = self.frame()
         if im is None:
@@ -109,7 +111,7 @@ class ImageLayer:
         im = Image.open(jp(plan, L["file"])).convert("RGBA")
         w = L.get("w", im.width)
         self.im = im.resize((w, int(im.height * w / im.width)), Image.LANCZOS)
-        self.t0 = event_time({**L, "t": L["t0"]} if "t0" in L else L, ws)
+        self.t0 = layer_start(L, ws)
         self.t1 = L["t1"] if "t1" in L else self.t0 + L["dur"]
 
     def __call__(self, fr, t):
@@ -161,17 +163,33 @@ if "--stills" in sys.argv:
         for L in layers:  # clips stream sequentially; reset for stills
             if isinstance(L, ClipLayer):
                 L.cmd[L.cmd.index("-ss") + 1] = str(L.L.get("start", 0.0) + max(0.0, t - L.t0) * L.L.get("speed", 1.0))
+                if L.proc is not None:
+                    L.proc.kill(); L.proc.wait()
                 L.proc = None; L.last = None
         raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{min(t, TOTAL - 0.1):.3f}", "-i", aroll, "-frames:v", "1",
                               "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
         out = os.path.join(work, "stills", f"g_{t:05.2f}.png")
         render(Image.frombytes("RGB", (WD, HT), raw), t).save(out); print(out)
+    # one contact sheet of this preview run (with the safe-zone overlay) to look at
+    from PIL import ImageDraw
+    ts = [float(x) for x in sys.argv[sys.argv.index("--stills") + 1].split(",")]
+    ov = Image.open(os.path.join(os.environ.get("ADKIT_ASSETS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")),
+                                 "overlays", "safezone_9x16_qa.png")).convert("RGBA").resize((360, 640))
+    cols = min(6, len(ts)); rows = (len(ts) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * 364, rows * 664), "white"); d = ImageDraw.Draw(sheet)
+    for i, t in enumerate(ts):
+        im = Image.open(os.path.join(work, "stills", f"g_{t:05.2f}.png")).convert("RGBA").resize((360, 640))
+        im.alpha_composite(ov)
+        x, y = (i % cols) * 364, (i // cols) * 664
+        sheet.paste(im.convert("RGB"), (x, y + 20)); d.text((x + 4, y + 4), f"{t:.2f}s", fill="black")
+    sp = os.path.join(work, "stills", "sheet.jpg"); sheet.save(sp, quality=85); print("sheet:", sp)
     sys.exit()
 
 out = jp(plan, plan.get("out", "out/final.mp4"))
 os.makedirs(os.path.dirname(out), exist_ok=True)
 subs = os.path.join(work, "captions.ass").replace(":", r"\:").replace("'", r"\'")
-dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", aroll, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", aroll, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE,
+                       stderr=subprocess.DEVNULL)
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WD}x{HT}", "-r", str(FPS),
                         "-i", "-", "-i", os.path.join(work, "mix.wav"), "-vf", f"subtitles='{subs}'",
                         "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
@@ -186,4 +204,7 @@ for n in range(n_total):
     if n % 150 == 0:
         print(f"frame {n}/{n_total}", flush=True)
 enc.stdin.close(); enc.wait(); dec.kill()
+for L in layers:
+    if isinstance(L, ClipLayer) and L.proc is not None:
+        L.proc.kill()
 print("->", out)

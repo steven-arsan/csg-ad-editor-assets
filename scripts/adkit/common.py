@@ -83,6 +83,13 @@ def words_starts(words):
     return [w["s"] for w in words]
 
 
+def layer_start(L, ws):
+    """Layer start: "t0" seconds, or "at_w" = word index (+ "dt"). ("w" on layers means width.)"""
+    if "t0" in L:
+        return float(L["t0"])
+    return ws[int(L["at_w"])] + float(L.get("dt", 0.0))
+
+
 def event_time(ev, ws):
     """An event time given as {"t": seconds} or {"w": word_index, "dt": offset}."""
     if "t" in ev:

@@ -1,0 +1,117 @@
+# Higgsfield guide: story animations for ads
+
+How the ad-video-editor skill plans, generates, checks and places Higgsfield visuals.
+Code (adkit) does everything else; this file is only about generated imagery.
+
+## 1. Plan beats first: one visual per beat, varied layouts
+
+Split the cut (after `transcribe.py work/aroll.mov`) into beats of one thought each, usually 1.5-4s.
+Give every beat ONE primary treatment from this menu, and **never use the same treatment twice in a row**
+if the next beat can be different:
+
+| The line is about... | Treatment | adkit layer |
+|---|---|---|
+| the speaker's opinion, a question, emotion, the CTA | speaker on screen + kinetic word or caption accent | captions / `python` layer |
+| a concrete thing, place, result or moment | **full-screen cutaway**, voice continues | `clip` mode `full` |
+| something the viewer should see while the speaker keeps talking | **framed clip** (box) over the speaker, or top half with speaker below | `clip` mode `box` |
+| a number, a rule, a mechanism, steps | UI/data insert (counter, steps, checklist, calendar) built in code, optionally over a generated scene | `python` layer (+ `clip` underneath) |
+| an object that should "pop" out | cut-out element (transparent PNG) with a float | `image` |
+| a contrast or before/after | two clips in sequence, or box over full | two `clip` layers |
+
+Write the beat table into `work/notes.md`: time, words, treatment, visual idea (one line), look
+(story-world or cinematic), SFX idea. If a checkpoint was requested, show it before generating.
+**If nothing fits a beat, stay on the speaker with a strong caption accent.** A generic visual is worse than none.
+
+## 2. Two looks: pick per beat
+
+- **Story-world (illustrated / soft-3D)**: one consistent world across the ad (same clinic, palette,
+  lighting, props). Best for mechanisms and abstract promises (leads flowing, a calendar filling).
+  Workflow: style key image, then matching scene images, then image-to-video.
+- **Cinematic (photoreal, filmed look)**: real-world moments (a receptionist answering, a full
+  waiting room, a phone lighting up on a desk). Workflow: text-to-video from a structured prompt (section 4).
+
+An ad can mix both, but keep each look consistent within itself (same grade, palette, grain).
+
+## 3. Models and settings (check `models_explore` if anything changed)
+
+- **Images**: `generate_image` with the default model (`gpt_image_2_6`), aspect `9:16`, or `1:1` for box/cut-outs.
+  Generate the **style key** first; pass its job_id as an image reference (`medias` role per the model) to every later image.
+- **Video**: `generate_video`, model `seedance_2_5`:
+  - image-to-video: `mode: "omni_reference"`, `medias: [{"role": "start_image", "value": <image job_id>}]`
+    (optionally `end_image` to land on a composed final frame)
+  - text-to-video: `mode: "t2v"`
+  - always: `aspect_ratio: "9:16"` (or `"1:1"` for boxes), `duration: 4-6`, `generate_audio: false`
+- **Draft first, then finalize**: generate with `draft: true` (480p, cheaper). Check the motion, then
+  finalize the keepers with `draft_job_id: <draft job>` and `resolution: "1080p"`, `bitrate_mode: "high"`.
+  Never finalize a shot you haven't looked at.
+- **Cost**: `get_cost: true` on one representative request, multiplied by the count, goes in the plan before anything runs.
+  Default budget: 6 images + 6 videos (drafts and finals counted separately in credits) unless the prompt sets one.
+- **Parallel**: independent shots go in ONE `generate_video_batch` / `generate_image_batch` call (up to 12),
+  then `jobs_wait` (max 15s per call; repeat until terminal). Don't submit one by one.
+- On a timeout don't resubmit blindly: keep the job IDs and check them first.
+- Download results to `job/work/gen/` with readable names (`03_leads_arrive.mp4`). Keep every prompt in
+  `work/gen/prompts/<shot>_v1.txt` and never overwrite; write `_v2` and so on.
+
+## 4. Prompt template (images and video)
+
+Concrete, checkable statements beat adjectives. Explicit failure conditions stop the common drifts
+(text in frame, plastic AI look, extra cuts, lookalike faces).
+
+```
+<SHOT NAME> - <IMAGE | IMAGE-TO-VIDEO | TEXT-TO-VIDEO>
+
+FORMAT
+9:16 vertical, ONE continuous shot, no cuts. <Story-world: soft-3D illustrated, matte materials, gentle
+global illumination | Cinematic: photoreal 35 mm film frame, not CGI>. NO TEXT OF ANY KIND: no letters,
+numbers, logos, UI labels, signs or watermarks.
+
+THE ONE IDEA
+One sentence: what the viewer must understand in half a second (it acts out the spoken line).
+
+FRAMING
+Where the subject sits (keep the main action in the middle 70% of the frame, clear of the top 15% and the
+bottom 15%), camera height, lens feel, empty space left for code-drawn text/numbers (say where).
+IF <checkable failure>, THE SHOT IS WRONG. HARD FAILURE CONDITION.
+
+ACTION, SECOND BY SECOND (video)
+0-1 s: ... / 1-2 s: ... / 2-4 s: ... (the key arrival/reveal at a named second, to sync SFX)
+Camera: what it does (slow push-in 5%, gentle orbit) and what it never does (no cut, no whip, no zoom snap).
+
+PEOPLE (only if needed; unknown faces, nobody famous)
+Age, build, hair, wardrobe, expression described physically. Must not resemble any real person.
+
+PALETTE AND LIGHT
+Exact palette from the plan (e.g. warm white, nude, soft blush, one muted rose-gold accent), light
+direction and quality, mood.
+
+STYLE MATCH (after the style key)
+"Match the reference image exactly in materials, lighting, palette, camera height and level of detail."
+
+BANS
+Text / logos / real brands / real people / extra cuts / clutter / neon or saturated colours / AI-smooth plastic look.
+```
+
+## 5. Check every result before using it
+
+Look at frames from each clip (`motion_peaks.py` prints its length; grab 3-4 stills with ffmpeg):
+- garbled or readable text, logos, numbers: regenerate (or re-run as `video_edit`: "remove all lettering, change nothing else")
+- a face that resembles a real person: regenerate with a more specific, different description
+- off-palette, off-style versus the style key, or cluttered: regenerate with the failure written into the prompt
+- motion too slow or too busy: adjust the second-by-second action
+One retry per shot; if it still fails, build that beat in code and note it in the report.
+
+## 6. Place and time it
+
+- Measure each clip (`ffprobe`): generated lengths drift. Set the layer `t0`/`t1` on the words it illustrates
+  (max ~5s; full-screen cutaways without the speaker max ~3s unless the line needs longer). Use `start`/`speed`
+  to land the clip's key moment on the stressed word.
+- `python3 assets/scripts/adkit/motion_peaks.py work/gen/x.mp4 --at <t0>` prints the motion peaks in ad time.
+  Put the SFX there: whoosh into the move (`sync` = middle of the move), hit/shimmer on the arrival, a riser into
+  the biggest reveal.
+- Code-drawn text, numbers and UI go on top of the clip in `work/layers.py`, timed to the words.
+
+## 7. Rights and safety
+
+Only generated, client-owned or properly licensed material. No real people, celebrity lookalikes, real company
+logos, famous characters or film scenes. **Never generate proof** (results, screenshots, testimonials, news):
+proof comes only from real client assets.

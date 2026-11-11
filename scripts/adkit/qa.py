@@ -19,7 +19,7 @@ import sys
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import ASSETS, event_time, ffprobe_duration, jp, load_plan, loudness, model_path  # noqa: E402
+from common import ASSETS, ffprobe_duration, jp, layer_start, load_plan, loudness, model_path  # noqa: E402
 
 plan = load_plan(sys.argv[1])
 video = sys.argv[2] if len(sys.argv) > 2 else jp(plan, plan.get("out", "out/final.mp4"))
@@ -57,7 +57,7 @@ ws = [w["s"] for w in words]
 ents, long_layers = [], []
 for L in plan.get("layers", []):
     if L["type"] in ("clip", "image"):
-        t0 = event_time({**L, "t": L["t0"]} if "t0" in L else L, ws)
+        t0 = layer_start(L, ws)
         t1 = L.get("t1", t0 + L.get("dur", 0))
         ents.append(t0 + 0.35)
         if t1 - t0 > 5.0 and not L.get("allow_long"):

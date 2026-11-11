@@ -56,7 +56,7 @@ A 30 s ad renders in about 30 s; QA takes about 40 s.
             "sfx": [{"sound": "kit:impacts/impact-medium-soft", "t": 0.03, "peak": -17},
                     {"sound": "csg:pop_text-icon-in_Pop 01.wav", "w": 11, "dt": -0.03, "peak": -18}]},
   "layers": [
-    {"type": "clip", "file": "work/gen/calendar.mp4", "w": 51, "dt": -0.1, "t1": 18.4, "mode": "full", "in": "slide"},
+    {"type": "clip", "file": "work/gen/calendar.mp4", "at_w": 51, "dt": -0.1, "t1": 18.4, "mode": "full", "in": "slide"},
     {"type": "clip", "file": "work/gen/phone.mp4", "t0": 9.5, "t1": 12.8, "mode": "box", "box": {"cx": 540, "cy": 1290, "w": 760}},
     {"type": "image", "file": "work/gen/house.png", "t0": 3.0, "t1": 5.8, "cx": 540, "cy": 1290, "w": 640, "float": 6},
     {"type": "flash", "t": 7.7, "colour": "#FFFFFF"},
@@ -65,7 +65,7 @@ A 30 s ad renders in about 30 s; QA takes about 40 s.
 }
 ```
 
-Times anywhere in the plan can be `"t": seconds` or `"w": word_index` (+ `"dt"`) into `work/aroll.words.json`.
+Times can be seconds or word indices into `work/aroll.words.json`: SFX and flashes use `"t"` or `"w"` (+ `"dt"`); clip/image layers use `"t0"` or `"at_w"` (+ `"dt"`), because `"w"` on a layer means its width. Layers end at `"t1"` or after `"dur"`.
 
 ### Python layers (code graphics)
 For counters, labels and UI on top of generated scenes, kinetic headlines, end cards: write `work/layers.py` that

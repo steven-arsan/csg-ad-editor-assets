@@ -52,7 +52,7 @@ A 30 s ad renders in about 30 s; QA takes about 40 s.
                "hide": [[15.0, 18.4]], "end": 28.9,
                "style": {"font": "Inter ExtraBold", "size": 70, "colour": "#FAF6F1", "accent_font": "DM Serif Display",
                          "accent_size": 84, "accent_colour": "#B98A7C", "y": 996}},
-  "audio": {"music": {"file": "assets:music/paid/<track>", "start": 0, "gap_db": 14, "duck_db": 5},
+  "audio": {"music": {"file": "assets:music/paid/<track>", "start": 0, "gap_db": 16, "duck_db": 5},
             "sfx": [{"sound": "kit:impacts/impact-medium-soft", "t": 0.03, "peak": -17},
                     {"sound": "csg:pop_text-icon-in_Pop 01.wav", "w": 11, "dt": -0.03, "peak": -18}]},
   "layers": [

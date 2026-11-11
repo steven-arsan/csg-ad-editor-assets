@@ -5,7 +5,7 @@
 
 plan["audio"] = {
   "music": {"file": "assets:music/paid/mid_sleek-electronic_Else - Paris.m4a", "start": 0.0,
-            "gap_db": 14,      # music loudness below dialogue, measured after ducking (12-16 = clearly audible, under the voice)
+            "gap_db": 16,      # music loudness below dialogue, measured after ducking (15-17 = audible, clearly under the voice)
             "duck_db": 5,      # extra dip while someone is speaking (4-6)
             "fade_out": 1.0},
   "sfx": [ {"sound": "kit:impacts/impact-medium-soft", "t": 0.03, "peak": -17},
@@ -84,7 +84,7 @@ if M:
     m = fit(m)
     tmp = os.path.join(stems, "_m.wav"); write(tmp, m)
     m_lufs = loudness(tmp)[0]
-    gain = 10 ** ((dlg_lufs - M.get("gap_db", 14) - m_lufs) / 20)
+    gain = 10 ** ((dlg_lufs - M.get("gap_db", 16) - m_lufs) / 20)
     speech = np.zeros(N, np.float32)
     for w in W:  # merge words into speech spans, bridging gaps under 0.35 s
         a, b = int(max(0, w["s"] - 0.05) * SR), int(min(TOTAL, w["e"] + 0.05) * SR)
@@ -102,7 +102,7 @@ if M:
     if fo: fade[-fo:] = np.linspace(1, 0, fo)
     mus = m * (gain * duck * fade)[:, None]
     write(tmp, mus)  # correct so the gap INCLUDING ducking is exactly gap_db
-    mus *= 10 ** ((dlg_lufs - M.get("gap_db", 14) - loudness(tmp)[0]) / 20)
+    mus *= 10 ** ((dlg_lufs - M.get("gap_db", 16) - loudness(tmp)[0]) / 20)
     os.remove(tmp)
 write(os.path.join(stems, "music.wav"), mus)
 

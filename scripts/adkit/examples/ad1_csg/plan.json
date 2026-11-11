@@ -298,7 +298,7 @@
  "audio": {
   "music": {
    "file": "assets:music/paid/mid_sleek-electronic_Else - Paris.m4a",
-   "gap_db": 14,
+   "gap_db": 16,
    "duck_db": 5,
    "fade_out": 1.0
   },

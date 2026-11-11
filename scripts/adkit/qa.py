@@ -72,7 +72,7 @@ R += [f"- Loudness: {I} LUFS (target -14), true peak {TP} dBTP (max -1)"]
 mus, dlg = os.path.join(work, "stems", "music.wav"), os.path.join(work, "stems", "dialogue.wav")
 if os.path.exists(mus) and os.path.exists(dlg):
     gap = loudness(dlg)[0] - loudness(mus)[0]
-    R += [f"- Music bed sits {gap:.1f} dB under dialogue (target ~12-16 incl. ducking)"]
+    R += [f"- Music bed sits {gap:.1f} dB under dialogue (target ~15-17 incl. ducking)"]
 
 # gaps in speech (dialogue stem)
 if os.path.exists(dlg):

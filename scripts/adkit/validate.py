@@ -153,8 +153,8 @@ for i, L in enumerate(plan.get("layers", [])):
             warn(f"{tag}: on screen {t1 - t0:.1f}s (max 5s; set allow_long to accept)")
         if L["type"] == "clip" and L.get("mode", "full") == "full":
             full_spans.append((t0, t1, tag))
-            if t1 - t0 > 3.2 and not L.get("allow_long"):
-                warn(f"{tag}: full-screen cutaway {t1 - t0:.1f}s without the speaker (aim for <= 3s)")
+            if t1 - t0 > 2.2 and not L.get("allow_long"):
+                warn(f"{tag}: full-screen cutaway {t1 - t0:.1f}s without the speaker (max ~2s)")
         if L["type"] == "clip":
             p = jp(plan, L["file"])
             if os.path.exists(p):
@@ -180,6 +180,11 @@ for i, L in enumerate(plan.get("layers", [])):
             if x1 > 860 and y1 > 1075 and not L.get("allow_side"):
                 warn(f"{tag}: right edge x {x1:.0f} reaches the side-button column (x > 860) in the lower half")
 full_spans.sort()
+if len(full_spans) > 2:
+    warn(f"{len(full_spans)} full-screen cutaways (max 2 per ad: the speaker is the ad)")
+off = sum(b - a for a, b, _ in full_spans)
+if TOTAL and off / TOTAL > 0.25:
+    warn(f"speaker is off screen {off:.1f}s = {100 * off / TOTAL:.0f}% of the ad (keep her on screen >= 75%)")
 for (a0, a1, ta), (b0, b1, tb) in zip(full_spans, full_spans[1:]):
     if b0 < a1 - 0.05:
         warn(f"full-screen clips overlap: {ta} and {tb}")

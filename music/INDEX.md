@@ -7,7 +7,7 @@ File naming: `energy_mood_original-title`
 - mood: the overall feel. It is a best read from audio analysis (tempo, key, brightness, percussion, dynamics), so confirm by ear when it matters.
 - `build` in the mood means the track starts quiet and grows. Time the lift to a key moment (proof reveal, offer, CTA) or start partway in for instant energy.
 
-How to choose: match the reference videos' music energy first, then the prompt's direction. Music sits ~20-25 dB under the voice and is ducked under speech.
+How to choose: match the reference videos' music energy first, then the prompt's direction. Music should be clearly audible but under the voice: ~12-16 dB below dialogue, ducked gently (4-6 dB) under speech and lifted in pauses, cutaways and the end card.
 
 *Tempo is detected automatically; "~" values may be half or double the felt tempo.
 

@@ -28,3 +28,14 @@ Rules (from the skill):
 | text_marker-highlight_ES_Text Highlight Drag Marker Highlighter.mp3 | 26.5s | per stroke | -38 (quiet) | Highlighting a number or line on a screenshot, underline strokes | 13 separate strokes of increasing length. Short strokes: 0.87-1.22s, 1.99-2.31s, 2.97-3.30s. Medium: 3.99-4.91s, 5.65-6.64s. Long: 7.38-8.93s onward. Cut one stroke to match the highlight's draw time; boost ~+15 dB |
 
 Missing (worth adding): a white-flash/impact "swoosh hit" for flash transitions, a second and third whoosh (a fast/short one), a second pop, and a soft notification "ding" for social-proof pop-ups.
+
+## sfx/kit/: SFX Kit (Wyzowl), 320 sounds, CC0
+
+Free for any use, including paid ads, no attribution. Source: https://github.com/wyzowl/sfx-kit
+
+- Read `sfx/kit/GUIDE.md` (the "On screen → Sounds" table) and `sfx/kit/catalogue.md` to pick sounds.
+- `sfx/kit/sounds.json` has every sound's sync point, level, intensity, `use_for` and `avoid_for`, so load it in code to place sounds precisely.
+- 28 categories: interface (36), notifications (28), digital (20), writing-and-drawing (16), keyboard (15), booms-and-bass (15), logo-stings (14), risers-and-fallers (12), impacts (12), data (12, counters/charts), whooshes, swishes-and-zips, swipes, reverse-whooshes, pops, shimmers, money, time, celebration and more.
+- All sounds are mastered to one loudness scale (peaks ≤ -3 dBTP), so they mix consistently.
+
+How to choose: prefer the CSG sounds above when one fits; use the kit for variety (so no file is used more than twice per ad) and for moments the CSG set doesn't cover.

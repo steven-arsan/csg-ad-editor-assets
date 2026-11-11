@@ -25,13 +25,14 @@ Python deps: `pip install --break-system-packages pywhispercpp numpy pillow`
 | 3. Cut + frame A-roll | `python3 $K/cut.py plan.json` | `work/aroll.mov` (1080x1920), `work/timeline.json` |
 | 4. Word timings of the cut | `python3 $K/transcribe.py work/aroll.mov` | `work/aroll.words.json`; captions, SFX and layers reference these word indices (`w`) |
 | 5. Captions | `python3 $K/captions.py plan.json --draft` then edit chunks into the plan, then `python3 $K/captions.py plan.json` | `work/captions.ass` |
-| 6. Generated clips (Higgsfield) | download into `work/gen/`, then `python3 $K/motion_peaks.py work/gen/x.mp4 --at T` | motion peaks for SFX timing |
+| 6. Generated clips (Higgsfield) | follow `assets/docs/higgsfield-guide.md`; download into `work/gen/`, then `python3 $K/motion_peaks.py work/gen/x.mp4 --at T` | motion peaks for SFX timing |
 | 7. Mix | `python3 $K/mix.py plan.json` | `work/mix.wav` (-14 LUFS), stems, measured music gap |
-| 8. Preview frames | `python3 $K/compose.py plan.json --stills 3,8.5,16` | `work/stills/*.png` (no captions) |
-| 9. Render | `python3 $K/compose.py plan.json` | `plan.out` MP4 (graphics + burned captions + mix) |
-| 10. QA | `python3 $K/qa.py plan.json` | `work/qa/pass_N/` sheets, safe-zone frames, `report.md` |
+| 8. Validate | `python3 $K/validate.py plan.json` | errors (fix all) and warnings (fix or accept consciously) |
+| 9. Preview frames | `python3 $K/compose.py plan.json --stills 3,8.5,16` (one moment inside every beat + mid-transition) | `work/stills/sheet.jpg` with safe zones (no captions) |
+| 10. Render | `python3 $K/compose.py plan.json` | `plan.out` MP4 (graphics + burned captions + mix) |
+| 11. QA | `python3 $K/qa.py plan.json` | `work/qa/pass_N/` sheets, safe-zone frames, `report.md` |
 
-Revisions = edit the plan and re-run from the step that changed (e.g. new music: 7 + 9 + 10).
+Revisions = copy `plan.json` to `plan_vN.json`, edit, then re-run from the step that changed (e.g. new music: 7 + 8 + 10 + 11). Render each round to a new file (`..._v2.mp4`); never overwrite a version the user has seen.
 A 30 s ad renders in about 30 s; QA takes about 40 s.
 
 ## plan.json
@@ -76,6 +77,6 @@ calendar fill, notification, CTA button, end card, flashes).
 
 ## Files
 - `common.py`: paths, plan loading, loudness, model rebuild
-- `transcribe.py`, `framing.py`, `cut.py`, `captions.py`, `mix.py`, `compose.py`, `qa.py`, `motion_peaks.py`
+- `transcribe.py`, `framing.py`, `cut.py`, `captions.py`, `mix.py`, `validate.py`, `compose.py`, `qa.py`, `motion_peaks.py`
 - `gfxlib.py`: drawing helpers
 - `examples/ad1_csg/`: plan + layers from the first real ad (Clear Sight Growth, Batch 1)

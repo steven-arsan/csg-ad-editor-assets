@@ -60,6 +60,7 @@ A 30 s ad renders in about 30 s; QA takes about 40 s.
     {"type": "clip", "file": "work/gen/calendar.mp4", "at_w": 51, "dt": -0.1, "t1": 18.4, "mode": "full", "in": "slide"},
     {"type": "clip", "file": "work/gen/phone.mp4", "t0": 9.5, "t1": 12.8, "mode": "box", "box": {"cx": 540, "cy": 1290, "w": 760}},
     {"type": "image", "file": "work/gen/house.png", "t0": 3.0, "t1": 5.8, "cx": 540, "cy": 1290, "w": 640, "float": 6},
+    {"type": "split", "t0": 7.7, "t1": 15.2, "bg": "#2A2320", "eye_y": 1290},   // split screen: panel top, speaker bottom (list splits first)
     {"type": "flash", "t": 7.7, "colour": "#FFFFFF"},
     {"type": "python", "file": "work/layers.py"}
   ]

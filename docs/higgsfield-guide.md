@@ -19,7 +19,7 @@ if the next beat can be different:
 | the speaker's opinion, a question, emotion, the CTA | speaker on screen + kinetic word or caption accent | captions / `python` layer |
 | a concrete thing, place, result or moment | framed insert or cut-out object over the speaker; a **full-screen cutaway** (<= 2s, max 2 per ad) only for the single biggest moment | `clip` mode `box` / `image`; rarely `clip` mode `full` |
 | something the viewer should see while the speaker keeps talking | **framed clip** (box) over the speaker, or top half with speaker below | `clip` mode `box` |
-| a number, a rule, a mechanism, steps | UI/data insert (counter, steps, checklist, calendar) built in code, optionally over a generated scene | `python` layer (+ `clip` underneath) |
+| a number, a rule, a mechanism, steps | UI/data insert (counter, steps, checklist, calendar) built in code; for a run of steps use a **split screen** (panel on top, speaker below) with big numbered steps | `python` layer, `split` layer |
 | an object that should "pop" out | cut-out element (transparent PNG) with a float | `image` |
 | a contrast or before/after | two clips in sequence, or box over full | two `clip` layers |
 

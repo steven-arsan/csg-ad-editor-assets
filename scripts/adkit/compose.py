@@ -14,6 +14,11 @@ plan["layers"] (drawn in order, later = on top):
   {"type": "image", "file": "work/gen/house_cutout.png", "t0": 9.0, "t1": 12.0,
        "cx": 540, "cy": 1290, "w": 700, "anim": "pop" | "fade", "float": 6}
      Still or cut-out (transparent PNG), pops in, optional gentle float.
+  {"type": "split", "t0": 8.0, "t1": 15.2, "bg": "#1E1A18", "eye_y": 1300, "clip": "work/gen/x.mp4", "image": "...",
+       "in_dur": 0.2, "out_dur": 0.15}
+     Split screen: a panel on the top half (y 0-960) and the speaker re-framed into the bottom half (eyes at eye_y).
+     The panel is bg colour, optionally filled by a clip or image (cover). Draw UI for the panel in layers.py on top
+     (keep panel content in y 290-930: the top 290 px is a dead zone). Put split layers FIRST in the list.
   {"type": "flash", "t": 7.7, "colour": "#FFFFFF", "peak": 0.85, "frames": 3}
   {"type": "python", "file": "work/layers.py"}
      Job-specific code graphics. The file gets these names injected: PLAN, WORDS, ws, TIMELINE, TOTAL, FPS,
@@ -122,6 +127,60 @@ class ImageLayer:
         place(fr, self.im, self.L.get("cx", WD // 2), y, scale=sc, alpha=al, anchor="c")
 
 
+class SplitLayer:
+    """Top-half panel + speaker re-framed into the bottom half. Must come before other layers."""
+    def __init__(self, L):
+        self.L = L
+        self.t0 = layer_start(L, ws)
+        self.t1 = L["t1"] if "t1" in L else self.t0 + L["dur"]
+        self.bg = hex_rgb(L.get("bg", "#1E1A18"))
+        self.eye_y = L.get("eye_y", 1300)
+        self.eye_src = plan.get("framing", {}).get("eye_target", 690)
+        self.fill = None
+        if L.get("clip"):
+            self.fill = ClipLayer({"file": L["clip"], "t0": self.t0, "t1": self.t1, "mode": "full", "in": "cut",
+                                   "start": L.get("clip_start", 0.0), "speed": L.get("speed", 1.0)})
+            self.fill.size = (WD, HT)
+        elif L.get("image"):
+            im = Image.open(jp(plan, L["image"])).convert("RGBA")
+            r = max(WD / im.width, 960 / im.height)
+            im = im.resize((int(im.width * r) + 1, int(im.height * r) + 1), Image.LANCZOS)
+            l, tp = (im.width - WD) // 2, (im.height - 960) // 2
+            self.img = im.crop((l, tp, l + WD, tp + 960))
+        self.panel_bg = Image.new("RGBA", (WD, 960), (*self.bg, 255))
+
+    def __call__(self, fr, t):
+        if not (self.t0 <= t < self.t1):
+            if t >= self.t1 and self.fill is not None and self.fill.proc is not None:
+                self.fill.proc.kill(); self.fill.proc = None
+            return
+        fi, fo = self.L.get("in_dur", 0.2), self.L.get("out_dur", 0.15)
+        k = ease_out(prog(t, self.t0, fi)) * (1 - ease_in(prog(t, self.t1 - fo, fo)))
+        # speaker: take a 960-tall window around the eyes, slide it into the bottom half
+        y0 = int(min(max(self.eye_src - (self.eye_y - 960), 0), HT - 960))
+        spk = fr.crop((0, y0, WD, y0 + 960))
+        panel = self.panel_bg.copy()
+        if self.fill is not None:
+            f = self.fill.frame()
+            if f is not None:
+                panel = f.crop((0, (HT - 960) // 2, WD, (HT - 960) // 2 + 960))
+        elif getattr(self, "img", None) is not None:
+            panel = self.img.copy()
+        canvas = fr.copy()
+        canvas.paste(spk, (0, 960))
+        canvas.paste(panel, (0, 0))
+        # seam: thin soft line
+        canvas.alpha_composite(Image.new("RGBA", (WD, 3), (255, 255, 255, 70)), (0, 958))
+        if k >= 0.999:
+            fr.paste(canvas, (0, 0))
+        else:  # speaker re-frame is a clean cut; the panel slides down from the top (and back up on exit)
+            off = int((1 - k) * 960)
+            mixed = canvas.copy()
+            mixed.paste(self.panel_bg, (0, 0))  # clean cut to the split; panel content slides in over its own colour
+            mixed.paste(canvas.crop((0, 0, WD, 960)), (0, -off))
+            fr.paste(mixed, (0, 0))
+
+
 class FlashLayer:
     def __init__(self, L):
         self.t = event_time(L, ws); self.col = hex_rgb(L.get("colour", "#FFFFFF"))
@@ -143,6 +202,8 @@ for L in plan.get("layers", []):
         layers.append(ImageLayer(L))
     elif k == "flash":
         layers.append(FlashLayer(L))
+    elif k == "split":
+        layers.append(SplitLayer(L))
     elif k == "python":
         g = {n: getattr(gfxlib, n) for n in dir(gfxlib) if not n.startswith("_")}
         g.update(PLAN=plan, WORDS=WORDS, ws=ws, TIMELINE=TIMELINE, TOTAL=TOTAL, FPS=FPS, WD=WD, HT=HT, PAL=PAL)

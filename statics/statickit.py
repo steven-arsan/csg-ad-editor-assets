@@ -76,8 +76,10 @@ def cmd_check(a):
         if hw > 12:
             warns.append(f"{aid}: headline is {hw} words; cut toward 4-10")
         total = sum(len(l["text"].split()) for l in lines if l.get("role") != "fineprint")
-        if total > 32:
-            warns.append(f"{aid}: {total} words on the image; less text = better (aim <= 25)")
+        native = any(k in (ad.get("format") or "").lower() for k in ("thread", "notes", "note", "caption", "review", "dm", "text"))
+        cap = 60 if native else 35
+        if total > cap:
+            warns.append(f"{aid}: {total} words on the image (guide: ~{cap} for this format); keep only lines that reinforce the idea")
         for key in ("angle", "format"):
             v = (ad.get(key) or "").strip().lower()
             seen.setdefault(key, {}).setdefault(v, []).append(aid)
@@ -292,8 +294,8 @@ def cmd_qa(a):
                 if unk:
                     warns.append(f"spellcheck: check {sorted(unk)} in {e['role']}")
         nblocks = len([e for e in els if e["role"] not in ("logo", "fineprint")])
-        if nblocks > 7:
-            warns.append(f"{nblocks} text blocks: less text = better, cut something")
+        if nblocks > 10:
+            warns.append(f"{nblocks} text blocks: check the hierarchy still reads at a glance")
         for i in m["images"]:
             if not i["ok"]:
                 errs.append(f"broken image {i['src']}")

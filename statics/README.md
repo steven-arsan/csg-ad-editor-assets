@@ -22,7 +22,7 @@ All free for commercial use, including paid ads. Use the CSS family name in `fon
 ```
 job/
   plan.json        batch plan (angles, formats, brief lines)
-  ads/adNN.html    one self-contained ad per file, 1080x1920, text tagged with data-role
+  ads/adNN.html    one self-contained ad per file, 1080x1350, text tagged with data-role
   img/             client photos, generated images, cut-outs
   out/             rendered PNGs, mockups/, meta_copy.md
   work/            angles.md, notes.md, dictionary.txt, gen/prompts/, measure/, qa/pass_N/
@@ -30,5 +30,4 @@ job/
 
 ## Canvas
 
-1080x1920. The 4:5 feed crop is y 285-1635: all key content goes there. Stories/Reels UI covers roughly
-above y 250 and below y 1560, so keep the headline, offer and CTA above ~1560.
+1080x1350 (4:5 feed). The whole canvas shows in feed: keep key text at least 88px from the sides and 80px from the top and bottom.

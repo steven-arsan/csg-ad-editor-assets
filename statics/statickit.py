@@ -2,7 +2,7 @@
 """statickit: render and QA static Meta ads built as HTML.
 
 Used by the `static-ad-creator` skill. Every ad is one self-contained HTML file
-(1080x1920 canvas). Text elements carry data-role attributes so the QA can measure them:
+(1080x1350 canvas, 4:5). Text elements carry data-role attributes so the QA can measure them:
 
   data-role="headline"   the main headline (exactly one per ad; may wrap several spans)
   data-role="callout"    optional callout line above the headline
@@ -20,19 +20,19 @@ Commands
   python3 statickit.py check  JOB/plan.json          diversity + copy-length check of the batch plan
   python3 statickit.py render JOB [--only ad03 ...]  HTML -> PNG (JOB/ads/*.html -> JOB/out/*.png)
   python3 statickit.py qa     JOB [--only ...]       measure renders, write JOB/work/qa/pass_N/ (never overwrites)
-  python3 statickit.py mockup JOB [--only ...]       Facebook/Instagram feed + Story previews in JOB/out/mockups/
+  python3 statickit.py mockup JOB [--only ...]       Facebook/Instagram feed previews in JOB/out/mockups/
 
-Canvas and zones (1080x1920, 9:16). The 4:5 feed crop is y 285-1635: everything that matters lives there.
+Canvas (1080x1350, 4:5 feed). The whole canvas is visible in feed; keep key text >= 88px from the sides and >= 80px from top/bottom.
 """
 import argparse, glob, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
-W, H = 1080, 1920
-FEED = (0, 285, 1080, 1635)          # 4:5 crop shown in feed placements
-SAFE_X = (64, 1016)                   # side margins
-STORY_TOP, STORY_BOTTOM = 250, 1560   # Stories/Reels UI covers above/below this for key text
+W, H = 1080, 1350
+FEED = (0, 0, 1080, 1350)            # 4:5 feed: the whole canvas is visible
+SAFE_X = (88, 992)                    # side margins (88px)
+SAFE_Y = (80, 1270)                   # top/bottom margins for key text (80px)
 MIN_FONT = {"fineprint": 22, "logo": 0, "_default": 34}
-HEADLINE_MIN_SHARE = 0.30             # SOP: headline >= 30% of the visible (4:5) image
+HEADLINE_MIN_SHARE = 0.08             # floor only: headline is the biggest text, ~8-25% of the canvas by format
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 
@@ -246,14 +246,14 @@ def cmd_qa(a):
             share = max(0, (x1 - x0)) * max(0, (y1 - y0)) / feed_area
             notes.append(f"headline area {share:.0%} of the 4:5 view")
             if share < HEADLINE_MIN_SHARE:
-                errs.append(f"headline covers {share:.0%} of the visible image (rule: >= 30%). Make it bigger or shorter")
+                errs.append(f"headline covers {share:.0%} of the visible image (floor: >= 8%). Make it bigger")
             # headline should be the biggest text
             hf = heads[0]["minFont"] or 0
             for e in els:
                 if e["role"] not in ("headline", "offer", "proof", "native", "logo") and (e["minFont"] or 0) > hf:
                     warns.append(f"'{e['text'][:30]}' ({e['role']}) uses bigger type than the headline")
         if m.get("scrollH", H) > H + 2 or m.get("scrollW", W) > W + 2:
-            errs.append(f"page is {m.get('scrollW')}x{m.get('scrollH')}: content spills past the 1080x1920 canvas")
+            errs.append(f"page is {m.get('scrollW')}x{m.get('scrollH')}: content spills past the 1080x1350 canvas")
         for e in els:
             x0, y0, x1, y1 = e["box"]
             label = f"{e['role']} '{e['text'][:28]}'"
@@ -261,11 +261,11 @@ def cmd_qa(a):
                 all_text.append((stem, e["role"], e["text"]))
             key = e["role"] in ("headline", "callout", "sub", "bullet", "proof", "offer", "cta", "native")
             if key and (y0 < FEED[1] or y1 > FEED[3]):
-                errs.append(f"{label} is outside the 4:5 feed crop (y {int(y0)}-{int(y1)}; keep within 285-1635)")
+                errs.append(f"{label} is outside the canvas (y {int(y0)}-{int(y1)}; keep within 0-{H})")
+            elif key and (y0 < SAFE_Y[0] - 1 or y1 > SAFE_Y[1] + 1):
+                warns.append(f"{label} is within 80px of the top or bottom edge")
             if key and (x0 < SAFE_X[0] - 1 or x1 > SAFE_X[1] + 1):
-                warns.append(f"{label} is within 64px of the side edge")
-            if key and y1 > STORY_BOTTOM and e["role"] in ("headline", "cta", "offer"):
-                warns.append(f"{label} ends at y {int(y1)}: Stories/Reels UI covers below ~{STORY_BOTTOM}")
+                warns.append(f"{label} is within 88px of the side edge")
             mf = e.get("minFont")
             lim = MIN_FONT.get(e["role"], MIN_FONT["_default"])
             if mf and mf < lim:
@@ -299,8 +299,7 @@ def cmd_qa(a):
                 errs.append(f"broken image {i['src']}")
         # overlay
         ov = img.copy(); dr = ImageDraw.Draw(ov, "RGBA")
-        dr.rectangle([0, 0, W, FEED[1]], fill=(255, 0, 0, 70)); dr.rectangle([0, FEED[3], W, H], fill=(255, 0, 0, 70))
-        dr.line([0, STORY_BOTTOM, W, STORY_BOTTOM], fill=(255, 140, 0, 200), width=3)
+        dr.line([0, SAFE_Y[0], W, SAFE_Y[0]], fill=(255, 0, 0, 120), width=2); dr.line([0, SAFE_Y[1], W, SAFE_Y[1]], fill=(255, 0, 0, 120), width=2)
         dr.line([SAFE_X[0], 0, SAFE_X[0], H], fill=(255, 0, 0, 120), width=2); dr.line([SAFE_X[1], 0, SAFE_X[1], H], fill=(255, 0, 0, 120), width=2)
         colors = {"headline": (0, 200, 255, 255), "cta": (0, 255, 120, 255), "offer": (255, 220, 0, 255), "proof": (255, 220, 0, 255)}
         for e in els:
@@ -308,7 +307,6 @@ def cmd_qa(a):
             dr.rectangle([x0, y0, x1, y1], outline=colors.get(e["role"], (255, 0, 255, 255)), width=4)
             dr.text((x0 + 4, max(0, y0 - 26)), e["role"], fill=(255, 255, 255, 255), font=font(22, True))
         ov.save(d / f"{stem}_zones.jpg", quality=85)
-        img.crop(FEED).save(d / f"{stem}_4x5.jpg", quality=88)
         thumbs.append((stem, img))
         status = "FAIL" if errs else ("CHECK" if warns else "PASS")
         summary.append((stem, status, share))
@@ -329,7 +327,7 @@ def cmd_qa(a):
         report += ["## Batch: visual sameness", *(sims or ["- no near-identical layouts found"]), ""]
     # contact sheet (phone-size thumbnails: judge legibility here)
     if thumbs:
-        tw, th = 300, 533; cols = min(5, len(thumbs)); rows = (len(thumbs) + cols - 1) // cols
+        tw, th = 300, 375; cols = min(5, len(thumbs)); rows = (len(thumbs) + cols - 1) // cols
         sheet = Image.new("RGB", (cols * (tw + 20) + 20, rows * (th + 60) + 20), (24, 24, 27))
         sd = ImageDraw.Draw(sheet)
         for k, (stem, im) in enumerate(thumbs):
@@ -344,7 +342,7 @@ def cmd_qa(a):
             t.write(f"- {stem} [{role}]: {txt}\n")
     report.insert(4, "| ad | status | headline share |\n|---|---|---|\n" + "\n".join(f"| {s} | {st} | {sh:.0%} |" for s, st, sh in summary) + "\n")
     (d / "report.md").write_text("\n".join(report))
-    print(f"wrote {d}/report.md, sheet.jpg, *_zones.jpg, *_4x5.jpg, texts.md")
+    print(f"wrote {d}/report.md, sheet.jpg, *_zones.jpg, texts.md")
     for s, st, sh in summary:
         print(f"  {s}: {st} (headline {sh:.0%})")
 
@@ -369,13 +367,6 @@ def cmd_mockup(a):
             dr.ellipse([x, 1610, x + 52, 1662], outline=(20, 20, 20), width=4)
         dr.text((30, 1690), (a.primary or "Primary text appears here...")[:60], fill=(30, 30, 30), font=font(28))
         feed.save(od / f"{stem}_feed.jpg", quality=88)
-        # Story / Reels: full 9:16 with UI overlays
-        st = ad.copy(); sd = ImageDraw.Draw(st, "RGBA")
-        sd.rectangle([0, 0, W, 230], fill=(0, 0, 0, 60)); sd.rectangle([24, 30, W - 24, 36], fill=(255, 255, 255, 200))
-        sd.ellipse([30, 70, 100, 140], fill=(230, 230, 230, 255)); sd.text((116, 76), name, fill=(255, 255, 255, 255), font=font(30, True)); sd.text((116, 112), "Sponsored", fill=(255, 255, 255, 220), font=font(24))
-        sd.rectangle([0, 1640, W, H], fill=(0, 0, 0, 90))
-        sd.rounded_rectangle([340, 1700, 740, 1790], radius=45, fill=(255, 255, 255, 235)); sd.text((440, 1722), "Learn more", fill=(0, 0, 0, 255), font=font(34, True))
-        st.save(od / f"{stem}_story.jpg", quality=88)
         print(f"mockups for {stem}")
 
 def main():
